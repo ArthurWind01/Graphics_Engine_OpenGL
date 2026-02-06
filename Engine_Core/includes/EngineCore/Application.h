@@ -5,6 +5,7 @@
 #ifndef GRAPHICS_ENGINE_OPENGL_APPLICATION_H
 #define GRAPHICS_ENGINE_OPENGL_APPLICATION_H
 #include <memory>
+#include "Event.h"
 
 namespace Engine {
     class Application {
@@ -27,6 +28,9 @@ namespace Engine {
 
     private:
         std::unique_ptr<class Window> m_pWindow;
+
+        EventDispatcher m_event_dispatcher;
+        bool m_bCloseWindow = false;
     };
 }
 

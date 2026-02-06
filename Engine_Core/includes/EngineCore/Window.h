@@ -6,12 +6,15 @@
 
 #ifndef GRAPHICS_ENGINE_OPENGL_WINDOW_H
 #define GRAPHICS_ENGINE_OPENGL_WINDOW_H
+#include "Event.h"
 
 struct GLFWwindow;
 
 namespace Engine {
     class Window {
     public:
+        using EventCallbackFn = std::function<void(BaseEvent &)>;
+
         Window(unsigned int window_width, unsigned int window_height, const char *title);
 
         ~Window();
@@ -26,15 +29,25 @@ namespace Engine {
 
         void on_update();
 
-        unsigned int get_window_width();
+        unsigned int get_width() const { return m_data.width; }
+        unsigned int get_height() const { return m_data.height; }
 
-        unsigned int get_window_height();
+        void set_event_callback(const EventCallbackFn &callback) {
+            m_data.callback = callback;
+        }
 
     private:
-        GLFWwindow *m_window;
-        unsigned int m_window_width;
-        unsigned int m_window_height;
-        std::string m_window_title;
+        struct WindowData {
+            unsigned int width;
+            unsigned int height;
+            std::string title;
+            EventCallbackFn callback;
+        };
+
+        GLFWwindow *m_window = nullptr;
+
+        WindowData m_data;
+
 
         int init();
 

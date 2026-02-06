@@ -8,6 +8,7 @@ add_library(${PROJECT_NAME}
         src/EngineCore/Application.cpp
         includes/EngineCore/Window.h
         src/EngineCore/Window.cpp
+        includes/EngineCore/Event.h
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC includes)
