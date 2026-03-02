@@ -10,7 +10,7 @@
 
 struct GLFWwindow;
 
-namespace Engine {
+namespace GraphicsEngine {
     class Window {
     public:
         using EventCallbackFn = std::function<void(BaseEvent &)>;

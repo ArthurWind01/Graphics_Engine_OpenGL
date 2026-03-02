@@ -3,7 +3,7 @@
 
 #include <EngineCore/Application.h>
 
-class MyApp : public Engine::Application
+class MyApp : public GraphicsEngine::Application
 {
     void on_update() override
     {

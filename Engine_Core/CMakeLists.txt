@@ -9,6 +9,12 @@ add_library(${PROJECT_NAME}
         includes/EngineCore/Window.h
         src/EngineCore/Window.cpp
         includes/EngineCore/Event.h
+        src/EngineCore/Render/OpenGL/ShaderProgram.cpp
+        src/EngineCore/Render/OpenGL/ShaderProgram.h
+        src/EngineCore/Render/OpenGL/VertexBuffer.cpp
+        src/EngineCore/Render/OpenGL/VertexBuffer.h
+        src/EngineCore/Render/OpenGL/VertexArray.cpp
+        src/EngineCore/Render/OpenGL/VertexArray.h
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC includes)

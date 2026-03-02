@@ -9,7 +9,7 @@
 #include "EngineCore/Window.h"
 
 
-namespace Engine {
+namespace GraphicsEngine {
     Application::Application() {
         LOG_INFO("Creating Engine Application!");
     }

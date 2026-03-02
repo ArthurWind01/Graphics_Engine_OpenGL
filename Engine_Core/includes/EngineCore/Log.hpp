@@ -2,13 +2,13 @@
 
 #include <spdlog/spdlog.h>
 
-namespace Engine {
+namespace GraphicsEngine {
 #ifdef NDEBUG
 
-#define LOG_INFO()
-#define LOG_WARN()
-#define LOG_ERROR()
-#define LOG_FATAL()
+#define LOG_INFO(...)
+#define LOG_WARN(...)
+#define LOG_ERROR(...)
+#define LOG_FATAL(...)
 
 #else
 

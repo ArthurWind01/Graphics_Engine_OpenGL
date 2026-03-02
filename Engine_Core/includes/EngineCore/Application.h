@@ -7,7 +7,7 @@
 #include <memory>
 #include "Event.h"
 
-namespace Engine {
+namespace GraphicsEngine {
     class Application {
     public:
         Application();
