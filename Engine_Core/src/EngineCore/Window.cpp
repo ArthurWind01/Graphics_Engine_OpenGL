@@ -2,56 +2,21 @@
 // Created by Azun on 04.02.2026.
 //
 
-#include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <string>
+
+#include <imgui/imgui.h>
+
+#include "EngineCore/Modules/UIModule.h"
+
 #include "EngineCore\Log.hpp"
 
 #include "EngineCore\Window.h"
 
-#include "Render/OpenGL/ShaderProgram.h"
-#include "Render/OpenGL/VertexBuffer.h"
-#include "Render/OpenGL/VertexArray.h"
+#include "Rendering/OpenGL/Renderer_OpenGL.h"
+
 
 namespace GraphicsEngine {
-    static bool s_GLFW_initialized = false;
-
-    GLfloat points[] = {
-        0.0f, 0.5f, 0.0f,
-        0.5f, -0.5f, 0.0f,
-        -0.5f, -0.5f, 0.0f
-    };
-
-    GLfloat colors[] = {
-        1.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f,
-        0.0f, 0.0f, 1.0f
-    };
-
-    const char *vertex_shader =
-            "#version 460\n"
-            "layout(location = 0) in vec3 vertex_position;"
-            "layout(location = 1) in vec3 vertex_color;"
-            "out vec3 color;"
-            "void main() {"
-            "   color = vertex_color;"
-            "   gl_Position = vec4(vertex_position, 1.0);"
-            "}";
-
-    const char *fragment_shader =
-            "#version 460\n"
-            "in vec3 color;"
-            "out vec4 frag_color;"
-            "void main() {"
-            "   frag_color = vec4(color, 1.0);"
-            "}";
-
-    std::unique_ptr<ShaderProgram> p_shader_program;
-    std::unique_ptr<VertexBuffer> p_points_vbo;
-    std::unique_ptr<VertexBuffer> p_colors_vbo;
-    std::unique_ptr<VertexArray> p_vao;
-
-
     Window::Window(unsigned int window_width, unsigned int window_height, const char *title)
         : m_data({window_width, window_height, title}) {
         int result = init();
@@ -64,13 +29,13 @@ namespace GraphicsEngine {
     int Window::init() {
         LOG_INFO("Creating window '{2}' with size {0}x{1}", m_data.width, m_data.height, m_data.title);
 
-        if (!s_GLFW_initialized) {
-            if (!glfwInit()) {
-                LOG_FATAL("Failed to initialize GLFW");
+        glfwSetErrorCallback([](int error_code, const char *description) {
+            LOG_FATAL("GLFW Error: {0}", description);
+        });
 
-                return -1;
-            }
-            s_GLFW_initialized = true;
+        if (!glfwInit()) {
+            LOG_FATAL("Failed to initialize GLFW");
+            return -1;
         }
 
         m_window = glfwCreateWindow(m_data.width, m_data.height, m_data.title.c_str(), nullptr, nullptr);
@@ -83,11 +48,33 @@ namespace GraphicsEngine {
 
         glfwMakeContextCurrent(m_window);
 
-        if (!gladLoadGLLoader((GLADloadproc) glfwGetProcAddress)) {
-            LOG_FATAL("Failed to initialize GLAD");
+        if (Renderer_OpenGL::init(m_window)) {
+            LOG_FATAL("Failed to initialize OpenGL renderer");
             return -1;
         }
         glfwSetWindowUserPointer(m_window, &m_data);
+
+        glfwSetKeyCallback(m_window, [](GLFWwindow *pWindow, int key, int scancode, int action, int mods) {
+            WindowData &data = *static_cast<WindowData *>(glfwGetWindowUserPointer(pWindow));
+
+            switch (action) {
+                case GLFW_PRESS: {
+                    EventKeyPressed event(static_cast<KeyCode>(key), false);
+                    data.callback(event);
+                    break;
+                }
+                case GLFW_RELEASE: {
+                    EventKeyReleased  event(static_cast<KeyCode>(key));
+                    data.callback(event);
+                    break;
+                }
+                case GLFW_REPEAT: {
+                    EventKeyPressed event(static_cast<KeyCode>(key), true);
+                    data.callback(event);
+                    break;
+                }
+            }
+        });
 
         glfwSetWindowSizeCallback(m_window, [](GLFWwindow *window, int width, int height) {
             WindowData &data = *static_cast<WindowData *>(glfwGetWindowUserPointer(window));
@@ -113,40 +100,21 @@ namespace GraphicsEngine {
         });
 
         glfwSetFramebufferSizeCallback(m_window, [](GLFWwindow *pWindow, int width, int height) {
-            glViewport(0, 0, width, height);
+            Renderer_OpenGL::set_viewport(width, height);
         });
 
-        p_shader_program = std::make_unique<ShaderProgram>(vertex_shader, fragment_shader);
-        if (!p_shader_program->isCompiled()) {
-            return false;
-        }
-
-        p_points_vbo = std::make_unique<VertexBuffer>(points, sizeof(points));
-        p_colors_vbo = std::make_unique<VertexBuffer>(colors, sizeof(colors));
-        p_vao = std::make_unique<VertexArray>();
-
-
-        p_vao->add_buffer(*p_points_vbo);
-        p_vao->add_buffer(*p_colors_vbo);
-
+        UIModule::on_window_created(m_window);
 
         return 0;
     }
 
     void Window::shutdown() {
+        UIModule::on_window_close();
         glfwDestroyWindow(m_window);
         glfwTerminate();
     }
 
     void Window::on_update() {
-        glClearColor(0.4, 0.5, 0.6, 0);
-        glClear(GL_COLOR_BUFFER_BIT);
-
-
-        p_shader_program->bild();
-        p_vao->bind();
-        glDrawArrays(GL_TRIANGLES, 0, 3);
-
         glfwSwapBuffers(m_window);
         glfwPollEvents();
     }

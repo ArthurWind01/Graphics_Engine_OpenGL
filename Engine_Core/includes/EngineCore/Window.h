@@ -2,11 +2,11 @@
 // Created by Azun on 04.02.2026.
 //
 #pragma once
-
+#include "Event.h"
 
 #ifndef GRAPHICS_ENGINE_OPENGL_WINDOW_H
 #define GRAPHICS_ENGINE_OPENGL_WINDOW_H
-#include "Event.h"
+
 
 struct GLFWwindow;
 

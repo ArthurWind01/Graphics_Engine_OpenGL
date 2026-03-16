@@ -6,6 +6,7 @@
 
 #include "EngineCore/Log.hpp"
 #include <glad/glad.h>
+#include <glm/gtc/type_ptr.hpp>
 
 namespace GraphicsEngine {
 
@@ -73,7 +74,7 @@ namespace GraphicsEngine {
         glDeleteProgram(m_id);
     }
 
-    void ShaderProgram::bild() const {
+    void ShaderProgram::bind() const {
         glUseProgram(m_id);
     }
 
@@ -98,5 +99,10 @@ namespace GraphicsEngine {
         shaderProgram.m_id = 0;
         shaderProgram.m_isCompiled = false;
 
+    }
+
+    void ShaderProgram::setMatrix4(const char* name, const glm::mat4& matrix) const
+    {
+        glUniformMatrix4fv(glGetUniformLocation(m_id, name), 1, GL_FALSE, glm::value_ptr(matrix));
     }
 }

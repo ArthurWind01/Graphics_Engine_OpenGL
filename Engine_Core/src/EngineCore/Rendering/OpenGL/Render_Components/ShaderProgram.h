@@ -5,6 +5,8 @@
 #ifndef GRAPHICS_ENGINE_OPENGL_SHADERPROGRAM_H
 #define GRAPHICS_ENGINE_OPENGL_SHADERPROGRAM_H
 
+#include <glm/mat4x4.hpp>
+
 namespace GraphicsEngine {
     class ShaderProgram {
     public:
@@ -22,12 +24,14 @@ namespace GraphicsEngine {
 
         ShaderProgram &operator=(const ShaderProgram &) = delete;
 
-        void bild() const;
+        void bind() const;
 
         void unbind() const;
 
 
         bool isCompiled() const { return m_isCompiled; };
+
+        void setMatrix4(const char* name, const glm::mat4& matrix) const;
 
     private:
         bool m_isCompiled = false;

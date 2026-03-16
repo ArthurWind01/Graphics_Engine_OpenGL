@@ -40,13 +40,26 @@ namespace GraphicsEngine {
         glBindVertexArray(0);
     }
 
-    void VertexArray::add_buffer(GraphicsEngine::VertexBuffer &vertex_buffer) {
+    void VertexArray::add_vertex_buffer(const GraphicsEngine::VertexBuffer &vertex_buffer) {
         bind();
         vertex_buffer.bind();
 
-        glEnableVertexAttribArray(m_element_count);
-        glVertexAttribPointer(m_element_count,3,GL_FLOAT,GL_FALSE,0,nullptr);
+        for (const BufferElement& current_element: vertex_buffer.get_buffer_layout().get_elements()) {
+            glEnableVertexAttribArray(m_element_count);
+            glVertexAttribPointer(
+                m_element_count,
+                static_cast<GLint>(current_element.component_count),
+                current_element.component_type,
+                GL_FALSE,
+                static_cast<GLsizei>(vertex_buffer.get_buffer_layout().get_stride()),
+                reinterpret_cast<const void*>(current_element.offset));
+            m_element_count++;
+        }
+    }
 
-        ++m_element_count;
+    void VertexArray::set_index_buffer(const  GraphicsEngine::IndexBuffer &index_buffer) {
+        bind();
+        index_buffer.bind();
+        m_indices_count = index_buffer.get_count();
     }
 }

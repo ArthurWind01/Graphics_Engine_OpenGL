@@ -6,88 +6,126 @@
 #define GRAPHICS_ENGINE_OPENGL_EVENT_H
 #include <functional>
 
-enum class EventType {
-    WindowResize = 0,
-    WindowClose,
+#include "Keys.h"
+#include <array>
 
-    KeyPressed,
-    KeyReleased,
+namespace GraphicsEngine {
+    enum class EventType {
+        WindowResize = 0,
+        WindowClose,
 
-    MouseButtonPressed,
-    MouseButtonReleased,
-    MouseMoved,
+        KeyPressed,
+        KeyReleased,
 
-    EventsCount
-};
+        MouseButtonPressed,
+        MouseButtonReleased,
+        MouseMoved,
 
-struct BaseEvent {
-    virtual ~BaseEvent() = default;
+        EventsCount
+    };
 
-    virtual EventType get_type() const = 0;
-};
+    struct BaseEvent {
+        virtual ~BaseEvent() = default;
 
-class EventDispatcher {
-public:
-    template<typename EventType>
-    void add_event_listener(std::function<void(EventType &)> callback) {
-        auto baseCallback = [func = std::move(callback)](BaseEvent &event) {
-            if (event.get_type() == EventType::type) {
-                func(static_cast<EventType &>(event));
-            }
-        };
-        m_eventCallbacks[static_cast<size_t>(EventType::type)] = std::move(baseCallback);
-    }
+        virtual EventType get_type() const = 0;
+    };
 
-    void dispatch_event(BaseEvent &event) {
-        auto &callback = m_eventCallbacks[static_cast<size_t>(event.get_type())];
-
-        if (callback) {
-            callback(event);
+    class EventDispatcher {
+    public:
+        template<typename EventType>
+        void add_event_listener(std::function<void(EventType &)> callback) {
+            auto baseCallback = [func = std::move(callback)](BaseEvent &event) {
+                if (event.get_type() == EventType::type) {
+                    func(static_cast<EventType &>(event));
+                }
+            };
+            m_eventCallbacks[static_cast<size_t>(EventType::type)] = std::move(baseCallback);
         }
-    }
 
-private:
-    std::array<std::function<void(BaseEvent &)>, static_cast<std::size_t>(EventType::EventsCount)> m_eventCallbacks;
-};
+        void dispatch_event(BaseEvent &event) {
+            auto &callback = m_eventCallbacks[static_cast<size_t>(event.get_type())];
 
-struct EventMouseMoved : BaseEvent {
-    EventMouseMoved(const double new_x, const double new_y)
-        : x(new_x),
-          y(new_y) {
-    }
+            if (callback) {
+                callback(event);
+            }
+        }
 
-    virtual EventType get_type() const override {
-        return type;
-    }
+    private:
+        std::array<std::function<void(BaseEvent &)>, static_cast<std::size_t>(EventType::EventsCount)> m_eventCallbacks;
+    };
 
-    double x;
-    double y;
+    struct EventMouseMoved : BaseEvent {
+        EventMouseMoved(const double new_x, const double new_y)
+            : x(new_x),
+              y(new_y) {
+        }
 
-    static const EventType type = EventType::MouseMoved;
-};
+        virtual EventType get_type() const override {
+            return type;
+        }
 
-struct EventWindowResize : BaseEvent {
-    EventWindowResize(const unsigned int new_width, const unsigned int new_height)
-        : width(new_width),
-          height(new_height) {
-    }
+        double x;
+        double y;
 
-    virtual EventType get_type() const override {
-        return type;
-    }
+        static const EventType type = EventType::MouseMoved;
+    };
 
-    unsigned int width;
-    unsigned int height;
+    struct EventWindowResize : BaseEvent {
+        EventWindowResize(const unsigned int new_width, const unsigned int new_height)
+            : width(new_width),
+              height(new_height) {
+        }
 
-    static const EventType type = EventType::WindowResize;
-};
+        virtual EventType get_type() const override {
+            return type;
+        }
 
-struct EventWindowClose : BaseEvent {
-    virtual EventType get_type() const override {
-        return type;
-    }
+        unsigned int width;
+        unsigned int height;
+
+        static const EventType type = EventType::WindowResize;
+    };
+
+    struct EventWindowClose : BaseEvent {
+        virtual EventType get_type() const override {
+            return type;
+        }
 
 
-    static const EventType type = EventType::WindowClose;
-};
+        static const EventType type = EventType::WindowClose;
+    };
+
+    struct EventKeyPressed: public  BaseEvent {
+        EventKeyPressed(const KeyCode key_code, const bool repeated) :
+        key_code(key_code),
+        repeated(repeated){
+
+        }
+        virtual EventType get_type() const override {
+            return type;
+        }
+
+
+        KeyCode key_code;
+        bool repeated;
+
+        static const EventType type = EventType::KeyPressed;
+
+    };
+
+    struct EventKeyReleased : BaseEvent {
+        EventKeyReleased(const KeyCode key_code) :
+        key_code(key_code) {
+
+        }
+        virtual EventType get_type() const override {
+            return type;
+        }
+        KeyCode key_code;
+
+        static const EventType type = EventType::KeyReleased;
+    };
+}
+
+
 #endif //GRAPHICS_ENGINE_OPENGL_EVENT_H
