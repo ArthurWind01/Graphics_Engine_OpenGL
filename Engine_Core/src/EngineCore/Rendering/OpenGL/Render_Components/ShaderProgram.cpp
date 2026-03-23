@@ -9,7 +9,6 @@
 #include <glm/gtc/type_ptr.hpp>
 
 namespace GraphicsEngine {
-
     bool create_shader(const char *source, GLenum type, GLuint &shader_id) {
         shader_id = glCreateShader(type);
         glShaderSource(shader_id, 1, &source, nullptr);
@@ -58,16 +57,14 @@ namespace GraphicsEngine {
             glDeleteShader(vertex_shader_id);
             glDeleteShader(fragment_shader_id);
             return;
-        }
-        else {
-            m_isCompiled = true;
+        } else {
+            m_is_compiled = true;
         }
 
         glDetachShader(m_id, vertex_shader_id);
         glDetachShader(m_id, fragment_shader_id);
         glDeleteShader(vertex_shader_id);
         glDeleteShader(fragment_shader_id);
-
     }
 
     ShaderProgram::~ShaderProgram() {
@@ -82,27 +79,37 @@ namespace GraphicsEngine {
         glUseProgram(0);
     }
 
-    ShaderProgram& ShaderProgram::operator=(ShaderProgram&& shaderProgram) {
+    ShaderProgram &ShaderProgram::operator=(ShaderProgram &&shaderProgram) {
         glDeleteProgram(m_id);
-        m_isCompiled = shaderProgram.m_isCompiled;
+        m_is_compiled = shaderProgram.m_is_compiled;
         m_id = shaderProgram.m_id;
 
         shaderProgram.m_id = 0;
-        shaderProgram.m_isCompiled = false;
+        shaderProgram.m_is_compiled = false;
         return *this;
     }
 
     ShaderProgram::ShaderProgram(ShaderProgram &&shaderProgram) {
         m_id = shaderProgram.m_id;
-        m_isCompiled = shaderProgram.m_isCompiled;
+        m_is_compiled = shaderProgram.m_is_compiled;
 
         shaderProgram.m_id = 0;
-        shaderProgram.m_isCompiled = false;
-
+        shaderProgram.m_is_compiled = false;
     }
 
-    void ShaderProgram::setMatrix4(const char* name, const glm::mat4& matrix) const
-    {
+    void ShaderProgram::set_matrix4(const char *name, const glm::mat4 &matrix) const {
         glUniformMatrix4fv(glGetUniformLocation(m_id, name), 1, GL_FALSE, glm::value_ptr(matrix));
+    }
+
+    void ShaderProgram::set_int(const char *name, int value) const {
+        glUniform1i(glGetUniformLocation(m_id, name), value);
+    }
+
+    void ShaderProgram::set_float(const char *name, const float value) const {
+        glUniform1f(glGetUniformLocation(m_id, name), value);
+    }
+
+    void ShaderProgram::set_vec3(const char *name, const glm::vec3 &value) const {
+        glUniform3f(glGetUniformLocation(m_id, name), value.x, value.y, value.z);
     }
 }

@@ -17,7 +17,6 @@ namespace GraphicsEngine {
         static void on_ui_draw_begin();
         static void on_ui_draw_end();
 
-        static void ShowExampleAppDockSpace(bool* p_open);
     };
 }
 

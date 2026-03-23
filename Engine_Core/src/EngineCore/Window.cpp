@@ -64,7 +64,7 @@ namespace GraphicsEngine {
                     break;
                 }
                 case GLFW_RELEASE: {
-                    EventKeyReleased  event(static_cast<KeyCode>(key));
+                    EventKeyReleased event(static_cast<KeyCode>(key));
                     data.callback(event);
                     break;
                 }
@@ -75,6 +75,31 @@ namespace GraphicsEngine {
                 }
             }
         });
+
+        glfwSetMouseButtonCallback(m_window,
+            [](GLFWwindow* pWindow, int button, int action, int mods)
+            {
+                WindowData& data = *static_cast<WindowData*>(glfwGetWindowUserPointer(pWindow));
+                double x_pos;
+                double y_pos;
+                glfwGetCursorPos(pWindow, &x_pos, &y_pos);
+                switch (action)
+                {
+                    case GLFW_PRESS:
+                    {
+                        EventMouseButtonPressed event(static_cast<MouseButton>(button), x_pos, y_pos);
+                        data.callback(event);
+                        break;
+                    }
+                    case GLFW_RELEASE:
+                    {
+                        EventMouseButtonReleased event(static_cast<MouseButton>(button), x_pos, y_pos);
+                        data.callback(event);
+                        break;
+                    }
+                }
+            }
+        );
 
         glfwSetWindowSizeCallback(m_window, [](GLFWwindow *window, int width, int height) {
             WindowData &data = *static_cast<WindowData *>(glfwGetWindowUserPointer(window));
@@ -117,5 +142,13 @@ namespace GraphicsEngine {
     void Window::on_update() {
         glfwSwapBuffers(m_window);
         glfwPollEvents();
+    }
+
+    glm::vec2 Window::get_current_cursor_position() const
+    {
+        double x_pos;
+        double y_pos;
+        glfwGetCursorPos(m_window, &x_pos, &y_pos);
+        return {x_pos, y_pos};
     }
 }

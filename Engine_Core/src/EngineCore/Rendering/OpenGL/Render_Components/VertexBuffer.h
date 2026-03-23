@@ -60,17 +60,12 @@ namespace GraphicsEngine {
             Stream
         };
 
-        VertexBuffer(const void *data, const std::size_t size, BufferLayout buffer_layout,
-                     const EUsage usage = EUsage::Static);
-
+        VertexBuffer(const void *data, const std::size_t size, BufferLayout buffer_layout,const EUsage usage = EUsage::Static);
         ~VertexBuffer();
 
         VertexBuffer(const VertexBuffer &) = delete;
-
         VertexBuffer &operator=(const VertexBuffer &) = delete;
-
         VertexBuffer &operator=(VertexBuffer &&vertexBuffer) noexcept;
-
         VertexBuffer(VertexBuffer &&vertexBuffer) noexcept;
 
         void bind() const;

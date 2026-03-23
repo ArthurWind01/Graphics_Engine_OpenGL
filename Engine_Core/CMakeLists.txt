@@ -38,6 +38,8 @@ set(ENGINE_ALL_SOURCES
         includes/EngineCore/Keys.h
         includes/EngineCore/Input.h
         src/EngineCore/Input.cpp
+        src/EngineCore/Rendering/OpenGL/Render_Components/Texture2D.cpp
+        src/EngineCore/Rendering/OpenGL/Render_Components/Texture2D.h
 )
 
 add_library(${PROJECT_NAME} STATIC
