@@ -4,12 +4,43 @@
 
 #include "ShaderProgram.h"
 
+#include <fstream>
+#include <sstream>
+
+
 #include "EngineCore/Log.hpp"
 #include <glad/glad.h>
 #include <glm/gtc/type_ptr.hpp>
 
 namespace GraphicsEngine {
-    bool create_shader(const char *source, GLenum type, GLuint &shader_id) {
+
+     static std::string read_shader_source(const char* shader_path) {
+         std::string shader_code;
+         std::ifstream shader_file;
+
+         shader_file.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+
+         try {
+             shader_file.open(shader_path);
+             std::stringstream shader_stream;
+
+             // Читаем содержимое буфера файла в поток
+             shader_stream << shader_file.rdbuf();
+             shader_file.close();
+
+             // Преобразуем поток в строку
+             shader_code = shader_stream.str();
+         }
+         catch (std::ifstream::failure& e) {
+             LOG_ERROR("Shader compilation failed: " + std::string(e.what()));
+         }
+         return shader_code;
+
+    }
+
+    bool create_shader(const char *path, GLenum type, GLuint &shader_id) {
+        std::string source_code = read_shader_source(path);
+         const char* source = source_code.c_str();
         shader_id = glCreateShader(type);
         glShaderSource(shader_id, 1, &source, nullptr);
         glCompileShader(shader_id);
@@ -25,6 +56,7 @@ namespace GraphicsEngine {
         }
         return true;
     }
+
 
     ShaderProgram::ShaderProgram(const char *vertex_path, const char *fragment_path) {
         GLuint vertex_shader_id = 0;

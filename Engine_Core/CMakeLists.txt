@@ -15,7 +15,11 @@ set(ENGINE_PRIVATE_INCLUDES
         src/EngineCore/Rendering/OpenGL/Render_Components/VertexBuffer.h
         src/EngineCore/Rendering/OpenGL/Render_Components/VertexArray.h
         src/EngineCore/Rendering/OpenGL/Render_Components/IndexBuffer.h
+        src/EngineCore/Rendering/OpenGL/Render_Components/Texture2D.h
         src/EngineCore/Rendering/OpenGL/Renderer_OpenGL.h
+        src/EngineCore/Modules/UIModule.h
+        includes/EngineCore/Keys.h
+        includes/EngineCore/Input.h
 )
 
 set(ENGINE_PRIVATE_SOURCES
@@ -27,19 +31,15 @@ set(ENGINE_PRIVATE_SOURCES
         src/EngineCore/Rendering/OpenGL/Render_Components/VertexArray.cpp
         src/EngineCore/Rendering/OpenGL/Render_Components/IndexBuffer.cpp
         src/EngineCore/Rendering/OpenGL/Renderer_OpenGL.cpp
+        src/EngineCore/Modules/UIModule.cpp
+        src/EngineCore/Input.cpp
+        src/EngineCore/Rendering/OpenGL/Render_Components/Texture2D.cpp
 )
 
 set(ENGINE_ALL_SOURCES
         ${ENGINE_PUBLIC_INCLUDES}
         ${ENGINE_PRIVATE_INCLUDES}
         ${ENGINE_PRIVATE_SOURCES}
-        src/EngineCore/Modules/UIModule.cpp
-        src/EngineCore/Modules/UIModule.h
-        includes/EngineCore/Keys.h
-        includes/EngineCore/Input.h
-        src/EngineCore/Input.cpp
-        src/EngineCore/Rendering/OpenGL/Render_Components/Texture2D.cpp
-        src/EngineCore/Rendering/OpenGL/Render_Components/Texture2D.h
 )
 
 add_library(${PROJECT_NAME} STATIC
